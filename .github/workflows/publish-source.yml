@@ -1,0 +1,47 @@
+name: Publish FRATURA source
+
+on:
+  push:
+    paths:
+      - "fratura-parts/**"
+
+permissions:
+  contents: write
+
+jobs:
+  unpack-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Reassemble and extract source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -d fratura-parts ]; then
+            echo "Source package already expanded."
+            exit 0
+          fi
+
+          shopt -s nullglob
+          parts=(fratura-parts/part-*.xz)
+          if [ "${#parts[@]}" -eq 0 ]; then
+            echo "No source archive parts found." >&2
+            exit 1
+          fi
+
+          cat "${parts[@]}" > /tmp/fratura-source.tar.xz
+          xz -t /tmp/fratura-source.tar.xz
+          tar -xJf /tmp/fratura-source.tar.xz -C .
+
+          rm -rf fratura-parts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Expand FRATURA source files"
+            git push
+          fi
