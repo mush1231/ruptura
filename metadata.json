@@ -1,0 +1,6 @@
+{
+  "name": "FRATURA",
+  "description": "FPS tático 5v5 original ambientado em cidades reconstruídas. Etapa 1: movimento, recuo aprendível, arsenal completo e mapa em blocos Porto Velho.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
